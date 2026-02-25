@@ -3,6 +3,7 @@
   "version": "2.1.1",
   "description": "A markdown-it plugin to create GitHub-style task lists",
   "main": "index.js",
+  "types": "index.d.ts",
   "scripts": {
     "test": "mocha --timeout 5000",
     "clean": "rm -Rf dist && mkdir dist",
