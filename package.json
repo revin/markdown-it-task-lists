@@ -14,7 +14,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git@github.com:revin/markdown-it-task-lists.git"
+    "url": "git+https://github.com/revin/markdown-it-task-lists.git"
   },
   "dependencies": {},
   "devDependencies": {
