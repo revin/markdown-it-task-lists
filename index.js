@@ -61,12 +61,13 @@ function todoify(token, TokenConstructor) {
 
 	if (useLabelWrapper) {
 		if (useLabelAfter) {
-			token.children.pop();
-
 			// Use large random number as id property of the checkbox.
 			var id = 'task-item-' + Math.ceil(Math.random() * (10000 * 1000) - 1000);
 			token.children[0].content = token.children[0].content.slice(0, -1) + ' id="' + id + '">';
-			token.children.push(afterLabel(token.content, id, TokenConstructor));
+			// Keep the parsed inline tokens inside the label so links, emphasis,
+			// code spans and multi-line items are not duplicated as raw Markdown.
+			token.children.splice(1, 0, beginAfterLabel(id, TokenConstructor));
+			token.children.push(endLabel(TokenConstructor));
 		} else {
 			token.children.unshift(beginLabel(TokenConstructor));
 			token.children.push(endLabel(TokenConstructor));
@@ -99,10 +100,9 @@ function endLabel(TokenConstructor) {
 	return token;
 }
 
-function afterLabel(content, id, TokenConstructor) {
+function beginAfterLabel(id, TokenConstructor) {
 	var token = new TokenConstructor('html_inline', '', 0);
-	token.content = '<label class="task-list-item-label" for="' + id + '">' + content + '</label>';
-	token.attrs = [{for: id}];
+	token.content = '<label class="task-list-item-label" for="' + id + '">';
 	return token;
 }
 

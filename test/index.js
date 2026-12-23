@@ -93,6 +93,33 @@ describe('markdown-it-task-lists', function() {
       assert( $$('.task-list-item > input[type=checkbox].task-list-item-checkbox:not([disabled])').next().is('label'));
     });
 
+    it('keeps parsed inline markup inside labels when options.labelAfter is truthy', function() {
+      var labeledParser = md().use(taskLists, {label: true, labelAfter: true});
+      var html = labeledParser.render(
+        '- [x] **bold** and [link](https://example.com) and `code`\n'
+      );
+      var $$ = cheerio.load(html);
+      var label = $$('.task-list-item > label.task-list-item-label');
+      assert.equal(label.length, 1);
+      assert.equal(label.find('strong').text(), 'bold');
+      assert.equal(label.find('a').attr('href'), 'https://example.com');
+      assert.equal(label.find('code').text(), 'code');
+      assert.equal($$('.task-list-item').text().trim(), 'bold and link and code');
+    });
+
+    it('does not duplicate or expose raw Markdown for multi-line labelAfter items', function() {
+      var labeledParser = md().use(taskLists, {label: true, labelAfter: true});
+      var html = labeledParser.render(
+        '- [x] first line with `code`\n' +
+        '      continuation line\n'
+      );
+      var $$ = cheerio.load(html);
+      assert.equal($$('label.task-list-item-label').length, 1);
+      assert.equal($$('.task-list-item code').text(), 'code');
+      assert.equal($$('.task-list-item').text().trim(), 'first line with code\ncontinuation line');
+      assert.equal(html.indexOf('`code`'), -1);
+    });
+
     it('does NOT render [  ], "[ ]" (no space after closing bracket), [ x], [x ], or [ x ] as checkboxes', function () {
         var html = $.dirty.html();
         assert(~html.indexOf('<li>[  ]'));
